@@ -1,0 +1,485 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title>Assignment 5 Problem 1: Value Iteration in Simple Reinforcement Learning (rl)</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+
+    <link rel="stylesheet" href="../assets/css/assignment.css">
+       
+    <!--The following code block enables Latex programming, which was taken 
+    from the 'Starter Template' at https://katex.org/docs/browser-->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
+
+    <!-- The loading of KaTeX is deferred to speed up page rendering -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js" integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj" crossorigin="anonymous"></script>
+
+    <!-- To automatically render math in text elements, include the auto-render extension: -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header id="header">
+        <div class="inner">
+            <h1>Assignment 5 Problem 1: Value Iteration in Simple Reinforcement Learning (rl)</h1>
+            <nav>
+                <a href="../index.html">Home</a>
+                <a href="../assignment5/assignment5part1report.html">Problem 1 Report</a>
+                <a href="../assignment5/assignment5part2report.html">Problem 2 Report</a>
+            </nav>
+        </div>
+        </header>
+
+    <!-- Main Content -->
+    <div id="main">
+
+        <!-- Overview -->
+        <section id="overview">
+            <h5>By Irina Khan, December 7, 2026</h5>
+            <header class="major">
+                <h2>Overview</h2>
+            </header>
+
+            <p>
+                This assignment problem section is aimed at experimenting with the demo code provided in the simple-rl library, 
+                to apply the concepts of MDPs and Value Iteration (VI) to various sized gridworlds.
+            </p>
+            <h2> Table of Contents</h2>
+            <ul>
+                <li> <a href="#part-a"> Part a) Initial Screenshot of Pygame Window Visualizer</a></li>
+                <li> <a href="#part-b"> Part b) Visualizer Results from Varying Discount-Factor Values </a></li>
+                <li> <a href="#part-c"> Part c) Visualizer Results from Varying Delta Values</a></li>
+                <li> <a href="#part-d"> Part d) Initial State Value for Gridlocked Agent </a></li>
+                <li> <a href="#part-e"> Part e) Investigating Runtime vs. Gridworld Sizes</a></li>
+            </ul>
+        </section>
+
+       
+        <section>
+            <header class="major">
+                <h2 id="part-a">Part a) Initial Screenshot of Pygame Window Visualizer</h2>
+            </header>
+            <p>
+                The coordinate system of the gridworld has the origin in the bottom left corner. Thus, the bottom row is row 1, and the row number increases with each row above it.
+                The left-most column is column 1, and the column number increases with every column on the right. The coordinates are set up as (column number, row number).
+                <br><br>
+                Thus, the following coordinates are the locations of key structures requested in part a) of the assignment: 
+                <table style="width: 65%; text-align: center; margin: 0 auto;">
+                <colgroup>
+                    <col style="width: 30%;">
+                    <col style="width: 50%;">
+                    <col style="width: 20%;">
+                </colgroup>
+                <tr>
+                    <th style="text-align: center;">Argument ID</th>
+                    <th style="text-align: center;">Points of Interest</th>
+                    <th style="text-align: center;">Coordinates</th>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">-il [I_LOC]</td>
+                    <td style="text-align: center;">Initial Position</td>
+                    <td>(1,1)</td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">-W [WALLS]</td>
+                    <td style="text-align: center;">Wall Obstacle</td>
+                    <td>(1,2)</td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">ll [L_LOC]</td>
+                    <td style="text-align: center;">Lava Block</td>
+                    <td>(4,4)</td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">gl [G_LOC]</td>
+                    <td style="text-align: center;">Goal</td>
+                    <td>(4,3)</td>
+                </tr>
+                </table>
+                
+                <br><br>
+                The code commanded commanded is as follows: 
+                <br>
+
+            <div style="background-color: #f2f2f2;
+                padding: 8px 12px;
+                border-radius: 5px;
+                font-family: Consolas, monospace;
+                display: inline-block;">
+                python value_iteration_update_viz_example.py -w 4 -H 4 -s 0.05 -g 0.95 -il "(1,1)" -gl "[(4,4)]" -ll "[(4,3)]" -W "[(1,2)]"
+            </div>
+            <br>
+            Figure 1 shows the visualizer of the 4x4 gridworld and its resulting policies for each square (encoded as directions via arrows) 
+            and the value function for each square. 
+            <br><br>
+
+            <figure style="text-align: center;">
+                <img src="../assignment5/PygameScreenshot_partA -w 4 -H 4 -s 0.05 -g 0.95 -il (1,1) -gl [(4,4)] -ll [(4,3)] -W [(1,2)].png" 
+                    alt="" 
+                    style="width: 45%;">
+                <figcaption style="font-style: italic; 
+                                color: gray; 
+                                margin-top: 0px;">
+                    Figure 1: Visualization of gridworld with the given obstacle and terminating square requirements, first iteration.
+                </figcaption>
+            </figure>
+            <br>
+            
+                The goal square (the square containing the green circle), lava square (the square containing the red circle), and wall 
+                grid (shown as a grey square block) are appropriately plotted in Figure 1. However 
+                interesting to know that the decided policy for the initial cell is to move upwards *into* the wall obstacle, which is 
+                not a legal move in this reinforcement learning model.
+                <br><br>
+                However, if the agent decides to move right, it is able to trace a path to the goal square successfully.
+                </p>
+        </section>
+
+        <section>
+            <header class="major">
+                <h2 id="part-b">Part b) Visualizer Results from Varying Discount-Factor Values</h2>
+            </header>
+            <p>
+                The following figures show the gridworld when setting the gamma value to 0.9, 0.7, 0.1 and 0.001. The delta value remains constant 
+                with a default value of 0.0001.
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/PygameScreenshot_partB -w 4 -H 4 -s 0.05 -g 0.9 -il (1,1) -gl [(4,4)] -ll [(4,3)] -W [(1,2)].png" 
+                        alt="4x4 gridworld with a discount-factor value of 0.9, Final Iteration (of 10 iterations)." 
+                        style="width: 45%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 2: 4x4 gridworld with a discount-factor value of 0.9, Final Iteration (of 10 iterations).
+                    </figcaption>
+                </figure>
+                <br>
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/PygameScreenshot_partB -w 4 -H 4 -s 0.05 -g 0.7 -il (1,1) -gl [(4,4)] -ll [(4,3)] -W [(1,2)].png" 
+                        alt="4x4 gridworld with a discount-factor value of 0.7, Final Iteration (of 4 iterations)" 
+                        style="width: 45%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 3: 4x4 gridworld with a discount-factor value of 0.7, Final Iteration (of 4 iterations).
+                    </figcaption>
+                </figure>
+                <br>
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/PygameScreenshot_partB -w 4 -H 4 -s 0.05 -g 0.1 -il (1,1) -gl [(4,4)] -ll [(4,3)] -W [(1,2)].png" 
+                        alt="4x4 gridworld with a discount-factor value of 0.1, Final Iteration (of 4 iterations)." 
+                        style="width: 45%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 4: 4x4 gridworld with a discount-factor value of 0.1, Final Iteration (of 4 iterations).
+                    </figcaption>
+                </figure>
+                <br> 
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/PygameScreenshot_partB -w 4 -H 4 -s 0.05 -g 0.001 -il (1,1) -gl [(4,4)] -ll [(4,3)] -W [(1,2)].png" 
+                        alt="4x4 gridworld with a discount-factor value of 0.001, Final Iteration (of 3 iterations)." 
+                        style="width: 45%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 5: 4x4 gridworld with a discount-factor value of 0.001, Final Iteration (of 3 iterations).
+                    </figcaption>
+                </figure>
+                <br>
+
+            <header class="major">
+                <h3>i) Policy changes</h3>
+            </header>
+
+            Note that if the policy of the starting square points up towards the wall obstacle, the agent is still able to move to the right by luck, since it has a 95% chance of following the policy, and 
+            a 5% chance to move in a perpendicular direction. This means the agent can still train via VI to find the goal square.
+            <br><br>        
+            From Figures 2, 3, 4 and 5, the agent is able to find a clear, short plan to the goal square when the gamma value is closer 
+            to 1 than to 0. This is seen in Figure 2 and 3, when the gamma values were 0.9 and 0.7. It indeed takes the shortest move possible, moving right, then moving 4 rows up, and then moving right until 
+            it reaches the goal square.
+            <br><br>
+            However, as the gamma value decreases, the squares on that 'solved path' from Figure 4 and 5  change policies.
+            <br><br>
+            Across all of the plots from Figure 2 to Figure 5, all of the non-specialty squares (not walls or terminating nodes) 
+            will decrease in the final value obtained from the Value Iteration function (VI) when the discount-value (gamma) is reduced and 
+            becomes closer to zero. This is because the lower the discount-value, the more it values squares that will provide the agent 
+            an immediate reward. Since none of the squares are the high-valued goal square, their values decrease to a minimum of -0.1 when 
+            the gamma is set to 0.001. 
+            <br><br>
+            However, across all of the different discount-value factors, the square left of the goal node remains as a value of 0.9. This is because 
+            despite the 'farsighted' view of the gamma values closer to 1 (when it increases the value from future square rewards), or the 'myopic' views
+            where we discount the squares in search for immediate large rewards from a gamma value of near 0, since the square that is left of the goal node 
+            is so close to the goal node (which will give a maximum value of 1.0 for reaching it), with only one step away (where the transition reward is 0.1), the square's 
+            VI result is 0.9. 
+            <br><br>
+
+            <header class="major">
+                <h3>ii) Visualizer with gamma = 1</h3>
+            </header>
+            In the provided example from simple_rl, the maximum number of iterations that are run by default are 50. However,
+            the assignment seems to imply that the library should have already been running a maximum number of 500 iterations.
+            I have made this change in the code, and have change the example to print out the number of iterations it has ran in the terminal.
+            <br><br>
+            After running the example file with a gamma value of 1, the file does indeed converge, taking 11 iterations to converge with a successfully short path. 
+            Although convergence is not guaranteed for gamma values of 1 and above, it is still possible. In this gridworld, the reward structure
+            and the terminating goal node were set up in a way that does not create 'loops' where the agent can obtain rewarded points going to infinity. 
+            <br><br>In order to make the VI fail to converge to a finite value, the gridworld can be changed to create a cycle of states, where I would assign a positive reward to each 
+            transition the agent makes while it completes a cycle.
+            For a concrete example, I would remove the goal square and the lava block, and place 4 walls right in the center of the 4x4 gridworld. Since gamma = 1, all future rewards are NOT discounted, 
+            which eliminates any diminishing returns. Since the agent can steadily earn more rewards as it transitions from square to square, moving around the circle, it will not converge, 
+            and we would see the estimated state values increasing on each of those grid squares, instead of converging to a final value.
+            <br>
+            </p>
+        
+        </section>
+
+        <section>
+            <header class="major">
+                <h2 id="part-c">Part c) Visualizer Results from Varying Delta Values</h2>
+            </header>
+            <p>
+                For part c), the gamma value has been kept constant at 0.95. All of the previous visualizations from part c) used a default delta value of 0.0001. 
+            </p>
+            <table style="width: 65%; text-align: center; margin: 0 auto;">
+                <colgroup>
+                    <col style="width: 60%;">
+                    <col style="width: 40%;">
+                </colgroup>
+                <tr>
+                    <th style="text-align: center;">Delta Value</th>
+                    <th>Number of Iterations</th>
+                </tr>
+                <tr>
+                    <td>Delta = 1</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>Delta = 0.1</td>
+                    <td>4</td>
+                </tr>
+                <tr>
+                    <td>Delta = 0.01</td>
+                    <td>4</td>
+                </tr>
+                <tr>
+                    <td>Delta = 0.001</td>
+                    <td>4</td>
+                </tr>
+                <tr>
+                    <td>Delta = 0.0001</td>
+                    <td>4</td>
+                </tr>
+            </table>
+            <p>
+                Here, the delta value refers to the maximum acceptable change in state values between iterations. 
+                As the delta value decreases, the number of iterations should theoretically be increasing. When the delta value is just 1, it is accepting a fairly large step 
+                of difference for the values as proof of convergence. As the delta value gets smaller, up to 0.0001, it requires the VIs to have limited variance between iterations, and such, 
+                the number of iterations should increase. In our case however, from the table above, it appears that the gridworld is very simple and easy to converge on, and thus, 
+                even after smaller delta values under 0.1, it appears to change very little in state values for each square after 4 iterations.
+                <br><br>
+            </p>
+            
+        </section>
+        <section>
+            <header class="major">
+                <h2 id="part-d">Part d) Initial State Value for Gridlocked Agent</h2>
+            </header>
+            <p>
+                Here, Figure 6 below shows the 136th iteration of the visualizer after the agent is gridlocked with 3 wall obstacles surrounding it. 
+                <figure style="text-align: center;">
+                <img src="../assignment5/PygameScreenshot_partD -w 4 -H 4 -s 0.05 -g 0.95 -il (1,1) -gl [(4,4)] -W [(1,2),(2,1),(2,2)].png" 
+                    alt="" 
+                    style="width: 45%;">
+                <figcaption style="font-style: italic; 
+                                color: gray; 
+                                margin-top: 0px;">
+                    Figure 6: Visualization of gridworld where the agent is in 'gridlock', being surrounded by 3 wall obstacles.
+                </figcaption>
+                </figure>
+                <br><br>
+
+                <header class="major">
+                <h3>i) Value Function at All Unreachable States</h3>
+                </header>
+                As seen in Figure 6, the value function at all the states (or squares) that the agent cannot reach have a value of 0. The only squares that do not have a value of zero 
+                are the goal square (at the top right of the screen) and the wall obstacles themselves. 
+                This makes sense, since the agent cannot transition into these squares outside of the wall obstacles, so their values remain at their *initial* values of zero.
+                <br><br>
+
+
+                <header class="major">
+                <h3>ii) Initial State Convergence</h3>
+                </header>
+                At the initial state where the agent starts (at square (1,1)), the initial state indeed converges after 136 iterations to a value of -1.9982251407421214.
+                To prove that this obtained state is correct, we may apply the Bellman Optimality Equation (from our discussion in class, from lecture slide 7.2) as follows. The formula is written as:
+                $$ V^{t+1} (s_i) = \max_{k} [r_i + \gamma \sum_{j=1}^{n} P_{ij}^{k} V^{t} (s_j)] $$
+
+                Here, the agent cannot transition states so the s_i and s_j states are the same, where the agent can only transition from (1,1) to (1,1):
+                $$ s_i = s_j = (1,1)$$
+
+                Gamma has been chosen again as 0.95, as required by the assignment question.
+                Thus, the probability of moving to itself always remains as 1. And the maximum value obtained would be equal across all of the 4 possible moves the agent would make, 
+                since moving up, down, right or left would still mean that the agent would be stuck from running into a wall obstacle. So, our summation value falls away, and our much more simplified formula is: 
+
+                $$ V^{t+1} (s_i) = r_i + 0.95 * 1 * V^{t} (s_i) $$
+
+                As written in the assignment question, the reward of every state is -0.1. Therefore, the final equation ends up being:
+
+                $$ V^{t+1} (s_i) = -0.1 + 0.95 * V^{t} (s_i) $$
+
+                Since we are using the Bellman Optimality Equation to find the steady state value estimate, we can apply the following equality, since 
+                another iteration would not change the final steady state value anymore:
+                $$ V^{t+1}(s_i) = V^t (s_i) = V(s_i)$$
+
+                Therefore, for part ii), the formula for the steady state value of the agent on square (1,1) can be written as:
+                $$ V(s_i) = -0.1 + 0.95 V(s_i)$$
+
+                By rearranging for that steady-state variable of V(s):
+                $$ 0.05 V(s_i) = -0.1$$
+                $$ V(s_i) = -2$$
+
+                Therefore, by theoretical application of the Bellman-backup formula, we expect the initial state value to be -2. And since the VI converges after 
+                seeing a delta/difference of 0.01 between iterations, the program settled on a final state value of -1.9982251407421214 which is very close to the theoretical value of -2, 
+                with a difference of approximately 0.001775.
+            </p>
+        </section>
+
+        <section>
+            <header class="major">
+                <h2 id="part-e">Part e) Investigating Runtime vs. Gridworld Sizes</h2>
+            </header>
+            <p>
+                <table style="width: 85%; text-align: center; margin: 0 auto;">
+                <colgroup>
+                    <col style="width: 20%;">
+                    <col style="width: 25%;">
+                    <col style="width: 25%;">
+                    <col style="width: 30%;">
+                </colgroup>
+                <tr>
+                    <th style="text-align: center;">Grid Size</th>
+                    <th style="text-align: center;">Number of States</th>
+                    <th style="text-align: center;">Number of Iterations</th>
+                    <th style="text-align: center;">Runtime (seconds)</th>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">5 x 5</td>
+                    <td style="text-align: center;">25</td>
+                    <td style="text-align: center;">4</td>
+                    <td>0.01483</td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">10 x 10</td>
+                    <td style="text-align: center;">100</td>
+                    <td style="text-align: center;">13</td>
+                    <td>0.08334</td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">15 x 15</td>
+                    <td style="text-align: center;">225</td>
+                    <td style="text-align: center;">17</td>
+                    <td>0.22308</td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">20 x 20</td>
+                    <td style="text-align: center;">400</td>
+                    <td style="text-align: center;">27</td>
+                    <td>0.71749</td>
+                </tr>
+                <tr>
+                    <td style="text-align: center;">25 x 25</td>
+                    <td style="text-align: center;">625</td>
+                    <td style="text-align: center;">37</td>
+                    <td>1.27900</td>
+                </tr>
+                </table>
+                <br><br>
+
+                <header class="major">
+                <h3>i) Relationship between Number of States and Runtime</h3>
+                </header>
+
+                The table above shows the relationship between the number of states and the total time that the VI program takes for each gridworld.
+                There appears to be a non-linear relationship, as when the states increase, so do the runtime. The non-linear relationship appears to be quadratic, 
+                with a rough equation of y=0.0000045x^{2}.
+                <br><br>
+
+                <header class="major">
+                <h3>ii) Order Complexity of Pseudocode</h3>
+                </header>
+
+                The pseudocode provided is as follows:
+                <pre style="background-color: #f2f2f2; padding: 12px 16px; border-radius: 5px; font-family: Consolas, monospace; display: inline-block; text-align: left; overflow-x: auto;">
+                    <code>for each state s:
+                        V_k[s] = max over actions a of:
+                            sum over next states s' of:
+                                P(s'|s,a) * (R(s,a,s') + gamma * V_k-1[s']) </code>
+                </pre>
+                <br>
+
+                Since there is an outside for loop, we know that the code must run an order of O(|S|), since there are |S| states in the gridworld.
+                The maximum value obtained from the 'A' possible movement options. Therefore, the order can be written as O(|S|*|A|).
+                Inside of the summation, we add all of the new possible states, of which there will be |S|. Therefore, our final complexity is:
+                $$ O(|S|^2\times|A|) $$
+                
+                The complexity is of quadratic complexity, as related to the states. In our gridworld, since there are only 4 movements the agent can do, |A| is 4. Therefore:
+                
+                $$ O(4|S|^2) $$
+                Note that this applies for running one iteration of VI.
+                <br><br>
+
+                <header class="major">
+                <h3>iii) Order Complexity and State vs. Runtime Relationship</h3>
+                </header>
+
+                The order complexity from part ii) appears to be of quadratic order, which is simillar to the non-linear relationship between the number of states and the runtime from part i). 
+                Figure 7 below is a screenshot of all of the points on desmos, with an approximate quadatic curve fitting the datapoints obtained from the 5x5, 10x10, 15x15, 20x20 and 25x25 
+                gridworlds.
+                <br><br>
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/Graph_partE.png" 
+                        alt="Screenshot of graphing software with an fitted quadratic equation for the relationship between number of states and runtime." 
+                        style="width: 75%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 7: Screenshot of graphing software with an fitted quadratic equation for the relationship between number of states and runtime.
+                    </figcaption>
+                </figure>
+                <br> 
+
+                It appears that the relationship can be roughly described with the equation:
+
+                $$y = 0.0000045 x^2 $$
+
+                However, despite the consistency, the derived result from part ii) differs from part i), as the order complexity only applies to a single iteration of VI, while the runtime measurements 
+                from part i) account for running the full algorithm of VI, which includes all of the iterations needed for convergence. As the gridworld size increases, the number of iterations appears to increase,
+                which contributes to the runtime for the algorithm.
+
+                
+            </p>
+        </section>
+    </div>
+
+
+    <!-- Scripts -->
+    <script src="assets/js/jquery.min.js"></script>
+    <script src="assets/js/jquery.poptrox.min.js"></script>
+    <script src="assets/js/browser.min.js"></script>
+    <script src="assets/js/breakpoints.min.js"></script>
+    <script src="assets/js/util.js"></script>
+    <script src="assets/js/main.js"></script>
+
+</body>
+</html>

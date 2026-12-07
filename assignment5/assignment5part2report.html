@@ -1,0 +1,336 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title>Assignment 5 Problem 2: Q-learning with Simple Reinforcement Learning (rl)</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+
+    <link rel="stylesheet" href="../assets/css/assignment.css">
+       
+    <!--The following code block enables Latex programming, which was taken 
+    from the 'Starter Template' at https://katex.org/docs/browser-->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
+
+    <!-- The loading of KaTeX is deferred to speed up page rendering -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js" integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj" crossorigin="anonymous"></script>
+
+    <!-- To automatically render math in text elements, include the auto-render extension: -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+        onload="renderMathInElement(document.body);"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header id="header">
+        <div class="inner">
+            <h1>Assignment 5 Problem 2: Q-learning with Simple Reinforcement Learning (rl)</h1>
+            <nav>
+                <a href="../index.html">Home</a>
+                <a href="../assignment5/assignment5part1report.html">Problem 1 Report</a>
+                <a href="../assignment5/assignment5part2report.html">Problem 2 Report</a>
+            </nav>
+        </div>
+        </header>
+
+    <!-- Main Content -->
+    <div id="main">
+
+        <!-- Overview -->
+        <section id="overview">
+            <h5>By Irina Khan, December 7, 2026</h5>
+            <header class="major">
+                <h2>Overview</h2>
+            </header>
+
+            <p>
+                This assignment problem section is aimed at experimenting with the demo code provided in the simple-rl library, 
+                to apply the concepts Q-learning.
+            </p>
+            <h2> Table of Contents</h2>
+            <ul>
+                <li> <a href="#part-a"> Part a) Application of VI Algorithm on Q-learning Algorithm Applications</a></li>
+                <li> <a href="#part-b"> Part b) Visualizer Results from Varying Discount-Factor Values </a></li>
+                <li> <a href="#part-c"> Part c) Visualizer Results from Varying Delta Values</a></li>
+                <li> <a href="#part-d"> Part d) Initial State Value for Gridlocked Agent </a></li>
+                <li> <a href="#part-e"> Part e) Investigating Runtime vs. Gridworld Sizes</a></li>
+                <li> <a href="#part-f"> Part f) Agent's Cumulative Rewards from Gridlock</a></li>
+            </ul>
+        </section>
+
+       
+        <section>
+            <header class="major">
+                <h2 id="part-a">Part a) Application of VI Algorithm on Q-learning Algorithm Problems</h2>
+            </header>
+            <p>
+                If the VI algorithm was only provdied the information that the Q-learning algorithm sees on the aforementioned CartPole and MountainCar games, which is simply pixels 
+                and a single measure of reward, then the VI algorithm cannot run on these domains.
+                <br>
+                The VI algorithm depends on having information about the problem model beforehand, such as the probabilities for the transitions, a list of all possible moves the agent can make,
+                and the reward function. 
+                The Q-learning model has features such as being able to learn from experience, and doesn't need to start with a model in order to learn. It updates itself based on the transition Values 
+                that it observes, and assigns its own Q-values each action it can take. This is how the Q-learning model can generate policies without needing to know the problem's transition model beforehand.
+
+            </p>
+        </section>
+
+        <section>
+            <header class="major">
+                <h2 id="part-b">Part b) Effects of Different Epsilon Values</h2>
+            </header>
+            <p>
+                The plots below show the graphs of the cumulative rewards from random chance versus the q-learning algorithm across all of its episodes.
+                
+                <figure style="text-align: center;">
+                    <img src="../assignment5/CumulativeRewards_partB -ep 0.01.png" 
+                        alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Epsilon Value = 0.01." 
+                        style="width: 65%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 1: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Epsilon Value = 0.01.
+                    </figcaption>
+                </figure>
+                <br>
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/CumulativeRewards_partB -ep 0.5.png" 
+                        alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Epsilon Value = 0.5." 
+                        style="width: 65%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 2: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Epsilon Value = 0.5.
+                    </figcaption>
+                </figure>
+                <br>
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/CumulativeRewards_partB -ep 0.99.png" 
+                        alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Epsilon Value = 0.99." 
+                        style="width: 65%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 3: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Epsilon Value = 0.99.
+                    </figcaption>
+                </figure>
+                <br><br>
+
+                The epsilon variable represents, by probability, how much the agent will choose to explore, rather than exploit the q-values that it has learned. It 'exploits' its q-values by choosing 
+                the action with the highest estimated value for its current state. 
+                It is clear from Figure 1, where it depends rigidly on its q-values since the epsilon value is a very low value of 0.01, it obtains a higher cumulative reward of -823.1 compared to the agent choosing directions at random 
+                (which obtained a cumulative reward of -2184.88).
+                <br><br>
+
+                When the agent has a 50/50 percent chance at exploring or sticking to its q-values (aka when epsilon is 0.5), the agent performs more poorly, obtaining a cumulative reward of -1082.48, compared to the 
+                random approach's cumulative reward of -2265.32. 
+
+                <br><br>
+                When the agent has a 99% chance at exploring rather than using the q-values it has obtained, the cumulative reward value of the q-learning algorithm is rather close to the cumulative reward value of randomly choosing directions. 
+                For q-learning it achieves a cumulative reward value of -2230.5, which is actually worse than the agent choosing to go at random, which achieves a cumulative reward value of -2198.44. This is most probably because 
+                the agent has limited chances to learn its q-values, and for the 1% of times it chooses to follow its q-values, it follows very wrong directions based on incomplete learning, causing it to move far more poorly than just moving at random.
+                Note that this is a theoretical understanding of why its performance is slightly worse than the purely random agent.
+                <br>
+            </p>
+
+            <header class="major">
+                <h3>i) What Happens if Epsilon = 1?</h3>
+            </header>
+
+            <p>
+                If the epsilon value is 1, that means the agent will always choose its actions at random, and therefore not lean on its Q-values that it is learning across the episodes.
+                The cumulative reward value of this agent is expected to be very close to the random algorithm's cumulative reward value.
+            </p>
+
+            
+            <header class="major">
+                <h3>ii) What Happens if Epsilon = 0?</h3>
+            </header>
+
+            <p>
+                If the epsilon value is 0, that means that the agent will never take exploration steps, and will always choose one action out of all of its actions, which would be the one with 
+                the highest q-value for its current states. This prevents the agent from being able to explore and discover better actions, so it is unable to learn and effectively update its q-values, and will be 
+                stuck with a sub-optimal policy.
+            </p>
+
+
+            
+        
+        </section>
+
+        <section>
+            <header class="major">
+                <h2 id="part-c">Part c) Effects of Different Alpha Values</h2>
+            </header>
+            <p>
+                The plots below show the graphs of the cumulative rewards from random chance versus the q-learning algorithm across all of its episodes.
+                
+                <figure style="text-align: center;">
+                    <img src="../assignment5/CumulativeRewards_partC -a 0.01.png" 
+                        alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Alpha Value = 0.01." 
+                        style="width: 65%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 4: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Alpha Value = 0.01.
+                    </figcaption>
+                </figure>
+                <br>
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/CumulativeRewards_partC -a 0.5.png" 
+                        alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Alpha Value = 0.5." 
+                        style="width: 65%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 5: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Alpha Value = 0.5.
+                    </figcaption>
+                </figure>
+                <br>
+
+                <figure style="text-align: center;">
+                    <img src="../assignment5/CumulativeRewards_partC -a 0.99.png" 
+                        alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Alpha Value = 0.99." 
+                        style="width: 65%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 6: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Alpha Value = 0.99.
+                    </figcaption>
+                </figure>
+                <br><br>
+
+                The alpha variable represents, as a scalar factor, how much the agent will change its q-value estimates during the update step from the Q-learning equation. 
+                It is clear from Figure 4, where it depends rigidly on its q-values since the alpha value is a very low value of 0.01, it makes small adjustments to updating its q-values. The learning is slower here, but 
+                it obtains a higher cumulative reward of -1302.1 compared to the agent choosing directions at random 
+                (which obtained a cumulative reward of -2192.76).
+                <br><br>
+
+                In Figure 5, when the alpha value is set to 0.5, there is an improvement in the Q-learning's algorithm, where it 'learns faster' by making larger changes to its q-values after each update. 
+                The cumulative reward of the Q-learning algorithm is -464.86, while the cumulative reward of the random algorithm is -2091.2. 
+
+                <br><br>
+                However, Figure 6 has the highest cumulative reward from the Q-learning algorithm, which occurs when the alpha value is set to 0.99. From the Q-Learning algorithm, it has a cumulative reward of -378.82, 
+                instead of the cumulative reward of -2187.3 obtained by the random algorithm.
+                <br><br>
+                The general trend across all of the experiments run with the alpha value is that the faster the agent is able to learn, the higher cumulative reward it is able to obtain. And the 
+                speed of the agent's ability to learn depends on the value of alpha, where a higher alpha value (close to alpha = 1) represents the largest changes the agent is able to make to its q-values.
+                Although it was not observed in this example python script, in other applications, having alpha values that are too high could make the agent's q-value updates to be unstable and swing library.
+                Therefore, the increasing of the alpha value improved the cumulative reward only to a certain point, not infinitely.
+                <br>
+            </p>
+            
+        </section>
+        <section>
+            <header class="major">
+                <h2 id="part-d">Part d) Investigating Different Exploration Schemes</h2>
+            </header>
+            <p>
+                In Q-learning, the agent learns by either 'exploiting' its learned q-values on all possible movements, or 'explore' one of all possible movements that it can make.
+                All of the previous parts of this problem were using a uniform exploration scheme, which is where the agent has equal probabilities across its 4 possible movements to choose a direction 
+                to move in and explore. In part d), we are comparing the effect on the cumulative reward when using the default 'uniform' exploration scheme vs. the 'softmax' exploration scheme.
+                <br><br>
+                The 'softmax' exploration scheme shifts its probability of picking a direction by its current q-values. Thus, if it has a higher q-value for moving right, it will, by probability, choose 
+                to move right more often than moving in any other direction. However, movement actions with q-values that are lower still have a chance to be selected, but it is small.
+                <br><br>
+                Figure 7 shows the uniform exploration and its resulting cumulative reward, while Figure 8 below shows the cumulative reward from a 'softmax' exploration scheme.
+            </p>
+
+            <figure style="text-align: center;">
+                    <img src="../assignment5/CumulativeRewards_partD -ex uniform.png" 
+                        alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Exploration Method: Uniform." 
+                        style="width: 65%;">
+
+                    <figcaption style="font-style: italic; 
+                                    color: gray; 
+                                    margin-top: 0px;">
+                        Figure 7: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Exploration Method: Uniform.
+                    </figcaption>
+            </figure>
+            <br>
+
+            <figure style="text-align: center;">
+                <img src="../assignment5/CumulativeRewards_partD -ex softmax.png" 
+                    alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Exploration Method: Softmax." 
+                    style="width: 65%;">
+
+                <figcaption style="font-style: italic; 
+                                color: gray; 
+                                margin-top: 0px;">
+                    Figure 8: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Exploration Method: Softmax.
+                </figcaption>
+            </figure>
+            <br><br>
+                
+            <p>
+                Comparing the cumulative rewards from the Q-learning algorithm between Figure 7 and 8, it is clear that the uniform exploration scheme performed better than the softmax exploration scheme,
+                since the uniform scheme had a cumulative reward of -830.6 (which is much higher than the random algorithm's cumulative value of -2255.2 in Figure 7). The cumulative reward of the softmax algorithm is more than double the uniform scheme's reward, achieving a cumulative reward of 
+                -1932.44. This is much closer to the random algorithm's cumulative reward of -2159.0 from Figure 8 as well. 
+                <br><br>
+                This discrepancy can be explained by the fact that when the agent is in the process of learning, its initial q-values are not going to be very accurate. But if those initial q-values influence how often 
+                the agent will move in particular directions, it will have limited opportunities to discover better paths in the 'softmax' exploration method, which could have produced higher cumulative rewards 
+                and update the q-values to have improved values.
+            </p>
+        </section>
+
+        <section>
+            <header class="major">
+                <h2 id="part-e">Part e) Explanation of Algorithm Annealing</h2>
+            </header>
+            <p>
+                Annealing is a process where epsilon, the variable that represents the probability of the agent choosing to explore new actions rather than exploiting its own q-values for the actions,
+                changes variably with a decreasing trend across all of the episodes of Q-learning. Near the initial episodes of the Q-learning process, the epsilon value is large, allowing the agent to randomly explore all of its actions. This 
+                allows the agent to get a wide variety of reward inputs and train its q-values. Over the episode times, as the q-values have developed and changed, the epsilon value gets smaller, which makes 
+                the agent exploit the q-values it has learned, rather than exploring new actions. This is what annealing is, where the agent improves its trained q-values and then leans on the learned values for 
+                future navigation.
+                <br><br>
+                After using the annealing in the Q-learning process, the final cumulative reward was about the same as the Q-learning process without the annealing in effect. However, it appears that 
+                the cumulative reward rate is steeper in the first 16 episodes for the annealing Q-learning process compared to the non-annealing Q-learning process. This shows that since the epsilon value 
+                is higher in earlier episodes, the agent is able to try new paths to quickly train its q-values, thus making it improve quicker than the non-annealing approach.
+            </p>
+        </section>
+
+        <section>
+            <header class="major">
+                <h2 id="part-f">Part f) Agent's Cumulative Rewards from Gridlock</h2>
+            </header>
+            <p>
+                After placing wall obstacles surrounding the agent at its starting point, Figure 9 below shows that the cumulative value obtained by Q-learning is the exact same as the 
+                cumulative value obtained from randomly selecting different actions. This is because of the agent being stuck in place, it cannot reach other squares.
+                Even though Q-learning can still update its q-values based on the rewards it recieved, it cannot 
+                discover a better path, because it cannot obtain any higher or lower rewards from its movement actions from the one square it's placed on. 
+                Thus, the agent makes no improvement in its cumulative reward whether it leans on its q-values or choosing actions at random.
+            </p>
+            <figure style="text-align: center;">
+                <img src="../assignment5/CumulativeRewards_partF.png" 
+                    alt="Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Agent is Gridlocked." 
+                    style="width: 65%;">
+
+                <figcaption style="font-style: italic; 
+                                color: gray; 
+                                margin-top: 0px;">
+                    Figure 9: Plot of Cumulative Reward vs. Episode Number from Random vs. Q-learning, Agent is Gridlocked.
+                </figcaption>
+            </figure>
+        </section>
+    </div>
+
+
+    <!-- Scripts -->
+    <script src="assets/js/jquery.min.js"></script>
+    <script src="assets/js/jquery.poptrox.min.js"></script>
+    <script src="assets/js/browser.min.js"></script>
+    <script src="assets/js/breakpoints.min.js"></script>
+    <script src="assets/js/util.js"></script>
+    <script src="assets/js/main.js"></script>
+
+</body>
+</html>
